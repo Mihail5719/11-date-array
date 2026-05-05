@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="ДЗ: Фильтрация и нормализация дат — массивы в JavaScript" />
+    <meta name="author" content="Iosif Goff" />
+
+    <title>ДЗ: Валидация дат | PurpleSchool</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+
+        <header>
+            <h1>📅 ДЗ: Валидация и нормализация дат</h1>
+            <p class="subtitle">Студент: <strong>Iosif Goff</strong> • PurpleSchool • <time
+                    datetime="2026-05-05">05.05.2026</time></p>
+        </header>
+
+        <!-- Условие задачи -->
+        <section class="card">
+            <h2>📋 Условие</h2>
+            <p class="task-text">
+                Дан массив строк с датами в разных форматах. Необходимо:<br>
+                1️⃣ Отфильтровать строки, которые нельзя перевести в корректную дату;<br>
+                2️⃣ Конвертировать формат <code>MM/DD/YYYY</code> (слеш) в <code>DD-MM-YYYY</code> (дефис);<br>
+                3️⃣ Оставить формат <code>DD-MM-YYYY</code> без изменений;<br>
+                4️⃣ Вернуть новый массив с валидными датами.
+            </p>
+            <pre><code>Input:  ['10-02-2022', 'тест', '11/12/2023', '00/13/2022', '41/12/2023']
+Output: ['10-02-2022', '12-11-2023']</code></pre>
+        </section>
+
+        <!-- Решение -->
+        <section class="card">
+            <h2>💻 Решение</h2>
+            <pre><code>// Исходные данные
+const arr = ['10-02-2022', 'тест', '11/12/2023', '00/13/2022', '41/12/2023'];
+
+// Валидация реальной даты
+const isValidDate = (day, month, year) => {
+  const date = new Date(year, month - 1, day);
+  return date.getDate() === day &&
+         date.getMonth() === month - 1 &&
+         date.getFullYear() === year;
+};
+
+const result = arr
+  .filter(str => {
+    const dash = str.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (dash) {
+      const [, d, m, y] = dash.map(Number);
+      return isValidDate(d, m, y);
+    }
+    
+    const slash = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (slash) {
+      const [, month, day, year] = slash.map(Number);
+      return isValidDate(day, month, year);
+    }
+    
+    return false;
+  })
+  .map(str => {
+    if (str.includes('/')) {
+      const [mm, dd, yyyy] = str.split('/');
+      return `${dd}-${mm}-${yyyy}`;
+    }
+    return str;
+  });</code></pre>
+
+            <button class="btn" id="runBtn" onclick="runSolution()">▶️ Запустить решение</button>
+
+            <h3 class="output-title">📤 Результат:</h3>
+            <div id="output" class="output-box">Нажмите кнопку выше для запуска</div>
+        </section>
+
+        <!-- Примечания -->
+        <section class="card notes">
+            <h2>📝 Примечания</h2>
+            <ul>
+                <li>Использованы методы массивов: <code>filter()</code>, <code>map()</code>, <code>match()</code>,
+                    <code>split()</code></li>
+                <li>Валидация через <code>Date</code> защищает от «авто-коррекции» (напр. <code>31.04 → 01.05</code>)
+                </li>
+                <li>Регулярные выражения чётко разделяют форматы по разделителю (<code>-</code> или <code>/</code>)</li>
+                <li>Код отформатирован через Prettier, соответствует стандарту ES6+</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p>💡 Подсказка: откройте консоль браузера (<kbd>F12</kbd>) для детального лога</p>
+            <p class="github-link">
+                <a href="https://github.com/your-username/purple-school-hw" target="_blank">
+                    🔗 Посмотреть код на GitHub
+                </a>
+            </p>
+        </footer>
+
+    </div>
+
+    <script src="app.js" defer></script>
+</body>
+
+</html>
